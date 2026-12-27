@@ -1,0 +1,255 @@
+{
+  "name": "Blood Donor Confirmation - Cooldown Update",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Donor confirmation",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "donor_email"
+            },
+            {
+              "fieldLabel": "donation_date"
+            },
+            {
+              "fieldLabel": "patient_name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "On form submission",
+      "webhookId": "a19bfb1e-c10a-41fd-968d-60ab3e0be0af"
+    },
+    {
+      "parameters": {
+        "jsCode": "const f=$input.first().json; const donation=new Date(f.donation_date||Date.now()); const cooldown=new Date(donation.getTime()+90*86400000); const fmt=d=>d.toISOString().slice(0,10); return [{json:{donor_email:f.donor_email,email:f.donor_email,patient_name:f.patient_name,donation_date:fmt(donation),last_donation_date:fmt(donation),cooldown_until:fmt(cooldown),next_eligible_date:fmt(cooldown),status:'cooldown'}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1BiySZNzjat_xY1thSHiVuX4gn54yGNDqWBco-EJqz20",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Donors",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email}}",
+            "last_donation_date": "={{ $json.last_donation_date}}",
+            "available": "no"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+              "displayName": "blood_group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+              "displayName": "last_donation_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "available",
+              "displayName": "available",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{  $('Code in JavaScript').item.json.donor_email }}",
+        "subject": "Thank you for donating",
+        "message": "=Thank you for donating blood for {{ $('Code in JavaScript').item.json.patient_name }}.<br>Donation date: {{ $('Code in JavaScript').item.json.donation_date }}<br>Your next eligible donation date is {{ $('Code in JavaScript').item.json.next_eligible_date }} (90 days later).<br>May Allah reward you for helping save a life. JazakAllah kha",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "Send a message",
+      "webhookId": "c02c8234-0fdb-4387-beb9-62bdfc45bfa8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Blood Donor Confirmation - Cooldown + Thank-you: form donor_email, donation_date, patient_name -> Code sets last_donation_date=donation_date, cooldown_until/next_eligible_date=+90 days, status=cooldown -> Update row in donors sheet matching email -> Gmail Thank you for donating with patient, donation date and next eligible date. Optional follow-up: schedule a 90-day eligibility reminder (Wait/Schedule) once credentials/sheets are connected."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        128,
+        32
+      ],
+      "typeVersion": 1,
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8acc37cb-7650-4f00-91c9-9413b5f1edc1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4d9cabd9d2af1fb89a673e6f4e6b6d00796d8446c4dd7542c7fe8a2b8c2753e4"
+  },
+  "nodeGroups": [],
+  "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+  "tags": []
+}
